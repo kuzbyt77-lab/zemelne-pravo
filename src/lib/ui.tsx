@@ -1,37 +1,33 @@
 import { Ionicons } from '@expo/vector-icons';
 import { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, useColorScheme, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
 
 const light = { bg: '#F4F3EE', card: '#FFFFFF', text: '#1D2420', sub: '#626B64', line: '#E0DFD7', accent: '#2C6245', mark: '#F6E3A1', warn: '#A33A1C' };
 const dark = { bg: '#121513', card: '#1D211E', text: '#ECEFEA', sub: '#9DA69F', line: '#2E342F', accent: '#82C49E', mark: '#5C4E16', warn: '#F0A184' };
 export const useTheme = () => (useColorScheme() === 'dark' ? dark : light);
 
-// Картка для сітки: значок, назва, підпис унизу
+// Картка для сітки: усі однакової висоти, довга назва скорочується
 export function Card({ title, sub, icon, tone, onPress }: {
   title: string; sub: string; icon: keyof typeof Ionicons.glyphMap; tone?: 'accent' | 'warn'; onPress: () => void;
 }) {
   const c = useTheme();
   return (
-    <Pressable accessibilityRole="button" onPress={onPress}
+    <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${sub}`} onPress={onPress}
       style={({ pressed }) => [s.card, { backgroundColor: c.card, borderColor: c.line, opacity: pressed ? 0.6 : 1 }]}>
-      <Ionicons name={icon} size={22} color={tone === 'warn' ? c.warn : c.accent} />
-      <Text style={{ color: c.text, fontSize: 16, lineHeight: 21, marginTop: 10, marginBottom: 12, flexGrow: 1 }}>{title}</Text>
-      <Text style={{ color: tone ? c[tone] : c.sub, fontSize: 13, lineHeight: 18 }}>{sub}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
+        <Ionicons name={icon} size={22} color={tone === 'warn' ? c.warn : c.accent} />
+        <Text numberOfLines={1} style={{ flex: 1, textAlign: 'right', color: tone ? c[tone] : c.sub, fontSize: 13, lineHeight: 18 }}>{sub}</Text>
+      </View>
+      <Text numberOfLines={5} style={{ color: c.text, fontSize: 15, lineHeight: 20 }}>{title}</Text>
     </Pressable>
   );
 }
 
+// Завжди дві картки в рядку
 export function Grid<T>({ data, render }: { data: T[]; render: (item: T) => ReactNode }) {
-  const { width } = useWindowDimensions();
-  const cols = Math.max(2, Math.floor(width / 260));
-  const rows = Array.from({ length: Math.ceil(data.length / cols) }, (_, i) => data.slice(i * cols, (i + 1) * cols));
   return (
-    <View style={{ paddingHorizontal: 16, gap: 10 }}>
-      {rows.map((row, i) => (
-        <View key={i} style={{ flexDirection: 'row', gap: 10 }}>
-          {Array.from({ length: cols }, (_, k) => <View key={k} style={{ flex: 1, minWidth: 0 }}>{k < row.length && render(row[k])}</View>)}
-        </View>
-      ))}
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: 11 }}>
+      {data.map((item, i) => <View key={i} style={{ width: '50%', padding: 5 }}>{render(item)}</View>)}
     </View>
   );
 }
@@ -74,7 +70,7 @@ export function Empty({ children }: { children: ReactNode }) {
 const s = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: StyleSheet.hairlineWidth },
   rowCard: { borderWidth: 1, borderBottomWidth: 1, borderRadius: 14, marginHorizontal: 16, marginBottom: 10 },
-  card: { flex: 1, borderWidth: 1, borderRadius: 14, padding: 14 },
+  card: { height: 164, borderWidth: 1, borderRadius: 14, padding: 14 },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', paddingVertical: 13, paddingHorizontal: 16, minHeight: 48 },
   header: { fontSize: 14, fontWeight: '600', paddingHorizontal: 16, paddingTop: 20, paddingBottom: 8 },
 });
