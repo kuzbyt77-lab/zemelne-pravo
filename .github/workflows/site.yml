@@ -1,7 +1,10 @@
 name: Оновлення законів і сайту
 on:
   schedule:
-    - cron: '17 3 * * *' # щодня близько 5–6 ранку за Києвом
+    - cron: '0 3 * * *' # щодня о 03:00 за Києвом, узимку і влітку
+      timezone: 'Europe/Kyiv'
+    - cron: '23 4 * * *' # запасний запуск: на початку години GitHub інколи пропускає перевірки
+      timezone: 'Europe/Kyiv'
   workflow_dispatch:
   push:
     branches: [main]
