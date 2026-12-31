@@ -26,6 +26,13 @@ export default function Home() {
   const last = recent.filter((r) => getMeta(r.law)).slice(0, 2);
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+      {categories.map((cat) => [
+        <Header key={cat}>{cat}</Header>,
+        <Grid key={cat + ':grid'} data={laws.filter((l) => l.cat === cat)} render={(l) => (
+          <Card title={l.short} sub={isActive(l) ? `№ ${l.num}` : note(l)} icon={ICONS[cat] ?? 'document-outline'}
+            tone={isActive(l) ? undefined : 'warn'} onPress={() => open(l)} />
+        )} />,
+      ])}
       {last.length > 0 && <Header>Нещодавно відкриті</Header>}
       <Grid data={last} render={(r) => (
         <Card icon="time-outline" title={r.title} sub={`№ ${getMeta(r.law)!.num}`} onPress={() => router.push(`/law/${r.law}/${r.section}`)} />
@@ -34,13 +41,6 @@ export default function Home() {
       <Grid data={fresh} render={(l) => (
         <Card title={l.short} sub={note(l)} icon="refresh" tone={isActive(l) && !l.newer ? 'accent' : 'warn'} onPress={() => open(l)} />
       )} />
-      {categories.map((cat) => [
-        <Header key={cat}>{cat}</Header>,
-        <Grid key={cat + ':grid'} data={laws.filter((l) => l.cat === cat)} render={(l) => (
-          <Card title={l.short} sub={isActive(l) ? `№ ${l.num}` : note(l)} icon={ICONS[cat] ?? 'document-outline'}
-            tone={isActive(l) ? undefined : 'warn'} onPress={() => open(l)} />
-        )} />,
-      ])}
     </ScrollView>
   );
 }
