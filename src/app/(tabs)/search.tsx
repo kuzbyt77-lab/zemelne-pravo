@@ -25,7 +25,7 @@ export default function Search() {
         ListHeaderComponent={total ? <Header>{total > hits.length ? `Знайдено ${total}, показано перші ${hits.length}` : `Знайдено: ${total}`}</Header> : undefined}
         ListEmptyComponent={<Empty>{short ? 'Шукайте одразу в текстах усіх актів. Пошук працює без інтернету.' : 'Нічого не знайдено. Спробуйте коротше слово або його основу, наприклад «сервітут».'}</Empty>}
         renderItem={({ item }) => (
-          <Row title={item.title} sub={`${item.law.short}\n${item.snippet}`}
+          <Row card title={item.title} sub={`${item.law.short}\n${item.snippet}`}
             onPress={() => router.push({ pathname: '/law/[id]/[section]', params: { id: item.law.id, section: item.section, q: query.trim() } })} />
         )}
       />

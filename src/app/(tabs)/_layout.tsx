@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { Platform } from 'react-native';
 import { useTheme } from '../../lib/ui';
 
 const icon = (name: keyof typeof Ionicons.glyphMap) =>
@@ -11,8 +12,9 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: c.accent, tabBarInactiveTintColor: c.sub,
-        tabBarStyle: { backgroundColor: c.card, borderTopColor: c.line },
-        headerStyle: { backgroundColor: c.card }, headerTitleStyle: { color: c.text },
+        tabBarStyle: { backgroundColor: c.card, borderTopColor: c.line, ...(Platform.OS === 'web' && { height: 60 }) },
+        tabBarLabelStyle: { fontSize: 11, lineHeight: 16 },
+        headerStyle: { backgroundColor: c.card, borderBottomColor: c.line }, headerTitleStyle: { color: c.text },
         sceneStyle: { backgroundColor: c.bg },
       }}>
       <Tabs.Screen name="index" options={{ title: 'Акти', headerTitle: 'Земельне право', tabBarIcon: icon('library-outline') }} />

@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Platform, Pressable, ScrollView, Share, Text, View } from 'react-native';
 import { Block, loadLaw, sourceUrl, stems, useLaws } from '../../../lib/laws';
+import { saveScroll, takeScroll } from '../../../lib/resume';
 import { useStore } from '../../../lib/store';
 import { Empty, useTheme } from '../../../lib/ui';
 
@@ -34,6 +35,12 @@ export default function SectionScreen() {
   const i = law ? law.body.findIndex((s) => s.id === section) : -1;
   const sec = law?.body[i];
   const words = useMemo(() => stems(q ?? ''), [q]);
+  const path = `/law/${id}/${section}`;
+  const list = useRef<FlatList<Block>>(null);
+  // Місце, на якому зупинилися минулого разу
+  const [start] = useState(() => ({ path, y: takeScroll(path) }));
+  const startY = start.path === path ? start.y : 0;
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const mark = { law: id, section, title: sec?.title ?? '' };
 
   useEffect(() => { if (sec) visit(mark); }, [id, section]);
@@ -104,7 +111,18 @@ export default function SectionScreen() {
       />
       <FlatList
         key={section}
+        ref={list}
         data={sec.blocks}
+        initialNumToRender={startY ? sec.blocks.length : 15}
+        onContentSizeChange={(_, h) => {
+          if (startY && h > startY) { list.current?.scrollToOffset({ offset: startY, animated: false }); start.y = 0; }
+        }}
+        scrollEventThrottle={100}
+        onScroll={(e) => {
+          const { y } = e.nativeEvent.contentOffset;
+          clearTimeout(timer.current);
+          timer.current = setTimeout(() => saveScroll(path, y), 250);
+        }}
         keyExtractor={(_, k) => String(k)}
         renderItem={renderBlock}
         ListHeaderComponent={
