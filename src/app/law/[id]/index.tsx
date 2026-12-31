@@ -3,7 +3,21 @@ import * as WebBrowser from 'expo-web-browser';
 import { useMemo, useState } from 'react';
 import { FlatList, Text, TextInput, View } from 'react-native';
 import { getChanges, isActive, loadLaw, norm, sourceUrl, stems, useLaws } from '../../../lib/laws';
-import { Empty, Header, Row, useTheme } from '../../../lib/ui';
+import { Empty, Row, useTheme } from '../../../lib/ui';
+
+// Заголовок розділу й глави. Назва розділу не повторюється над кожною його главою.
+function Chapter({ now, before }: { now: string; before?: string }) {
+  const c = useTheme();
+  const [part, ...rest] = now.split(' / ');
+  const chapter = rest.join(' / ');
+  const samePart = !!chapter && before?.split(' / ')[0] === part;
+  return (
+    <View accessibilityRole="header" style={{ marginTop: 20, paddingVertical: 14, paddingLeft: 12, paddingRight: 16, gap: 4, backgroundColor: c.ins, borderLeftWidth: 4, borderLeftColor: c.accent }}>
+      {!samePart && <Text style={{ color: chapter ? c.accent : c.text, fontSize: chapter ? 14 : 18, lineHeight: chapter ? 19 : 24, fontWeight: '700' }}>{part}</Text>}
+      {!!chapter && <Text style={{ color: c.text, fontSize: 18, lineHeight: 24, fontWeight: '700' }}>{chapter}</Text>}
+    </View>
+  );
+}
 
 export default function LawScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -46,7 +60,7 @@ export default function LawScreen() {
         ListEmptyComponent={<Empty>У цьому акті нічого не знайдено.</Empty>}
         renderItem={({ item, index }) => (
           <>
-            {!!item.parent && item.parent !== list[index - 1]?.parent && <Header>{item.parent}</Header>}
+            {!!item.parent && item.parent !== list[index - 1]?.parent && <Chapter now={item.parent} before={list[index - 1]?.parent} />}
             <Row title={item.title} onPress={() => router.push({ pathname: '/law/[id]/[section]', params: { id, section: item.id, q: q.trim() } })} />
           </>
         )}
