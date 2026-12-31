@@ -1,8 +1,9 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { FlatList, Text, TextInput, View } from 'react-native';
-import { getChanges, isActive, loadLaw, norm, sourceUrl, stems, useLaws } from '../../../lib/laws';
+import { getChanges, isActive, isFresh, loadLaw, norm, sourceUrl, stems, useLaws, versionOf } from '../../../lib/laws';
+import { useStore } from '../../../lib/store';
 import { Empty, Row, useTheme } from '../../../lib/ui';
 
 // Заголовок розділу й глави. Назва розділу не повторюється над кожною його главою.
@@ -24,6 +25,10 @@ export default function LawScreen() {
   const c = useTheme();
   const laws = useLaws();
   const law = useMemo(() => loadLaw(id), [id, laws]);
+  const { seen, markSeen } = useStore();
+  const compared = getChanges(id).length > 0;
+  // Без порівняння про зміну каже лише ця сторінка
+  useEffect(() => { if (law && !compared) markSeen(id, versionOf(law)); }, [id, law, compared]);
   const [q, setQ] = useState('');
   const list = useMemo(() => {
     const words = stems(q);
@@ -50,7 +55,7 @@ export default function LawScreen() {
               {!isActive(law) && <Text style={{ color: c.warn, fontSize: 15, lineHeight: 21 }}>Цей акт більше не є чинним. Перевірте на офіційному сайті, чим його замінено.</Text>}
               {!!law.newer && <Text style={{ color: c.warn, fontSize: 15, lineHeight: 21 }}>На офіційному сайті є нова редакція від {law.newer}. У додатку поки що попередній текст.</Text>}
             </View>
-            {getChanges(id).length > 0 && <Row icon="git-compare-outline" title={`Що змінилося в редакції від ${law.edition}`} onPress={() => router.push(`/law/${id}/changes`)} />}
+            {compared && <Row icon="git-compare-outline" dot={isFresh(law) && seen[id] !== versionOf(law)} title={`Що змінилося в редакції від ${law.edition}`} onPress={() => router.push(`/law/${id}/changes`)} />}
             <Row icon="open-outline" title="Звірити з офіційним сайтом" onPress={() => WebBrowser.openBrowserAsync(sourceUrl(law))} />
             <TextInput value={q} onChangeText={setQ} placeholder="Пошук у цьому акті" placeholderTextColor={c.sub} accessibilityLabel="Пошук у цьому акті"
               autoCorrect={false} clearButtonMode="while-editing"

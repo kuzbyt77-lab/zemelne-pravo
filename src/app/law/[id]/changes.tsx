@@ -1,8 +1,9 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
+import { useEffect } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Change, getBody, getChanges, getMeta, Part, sourceUrl, useLaws } from '../../../lib/laws';
+import { Change, getBody, getChanges, getMeta, Part, sourceUrl, useLaws, versionOf } from '../../../lib/laws';
 import { useStore } from '../../../lib/store';
 import { Empty, Row, useTheme } from '../../../lib/ui';
 
@@ -11,9 +12,10 @@ const KIND = { new: 'Нове', gone: 'Вилучено', edit: 'Змінено'
 export default function ChangesScreen() {
   const { id, new: fresh } = useLocalSearchParams<{ id: string; new?: string }>();
   const c = useTheme();
-  const { fontSize } = useStore();
+  const { fontSize, markSeen } = useStore();
   useLaws();
   const law = getMeta(id);
+  useEffect(() => { if (law) markSeen(id, versionOf(law)); }, [id, law]);
   const editions = getChanges(id);
   // Статті з давнішого порівняння вже може не бути в чинній редакції
   const ids = new Set(getBody(id).map((s) => s.id));

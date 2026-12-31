@@ -47,6 +47,14 @@ export const getChanges = (id: string): Edition[] => {
 };
 export const isActive = (l: LawMeta) => /^Чинний/.test(l.status);
 
+const QUARTER = 92 * 24 * 3600 * 1000;
+const time = (d: string) => Date.parse(d.split('.').reverse().join('-'));
+// Коли акт востаннє змінився: дата редакції, а для втрати чинності час, коли додаток про це дізнався
+export const changedAt = (l: LawMeta) => Math.max(time(l.newer ?? l.edition), isActive(l) ? 0 : l.updatedAt ?? 0);
+export const isFresh = (l: LawMeta) => Date.now() - changedAt(l) < QUARTER;
+// Стан акта, який користувач уже бачив або ще ні
+export const versionOf = (l: LawMeta) => [l.newer ?? l.edition, isActive(l) ? '' : 'off'].join('');
+
 export const sourceUrl = (l: { nreg: string }) =>
   'https://zakon.rada.gov.ua/laws/show/' + l.nreg.split('/').map(encodeURIComponent).join('/');
 

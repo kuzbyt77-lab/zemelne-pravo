@@ -2,20 +2,27 @@ import { Ionicons } from '@expo/vector-icons';
 import { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
 
-const light = { bg: '#F4F3EE', card: '#FFFFFF', text: '#1D2420', sub: '#626B64', line: '#E0DFD7', accent: '#2C6245', mark: '#F6E3A1', warn: '#A33A1C', ins: '#D3EBD9', del: '#F8DAD2' };
-const dark = { bg: '#121513', card: '#1D211E', text: '#ECEFEA', sub: '#9DA69F', line: '#2E342F', accent: '#82C49E', mark: '#5C4E16', warn: '#F0A184', ins: '#1F4A31', del: '#5A2A20' };
+const light = { bg: '#F4F3EE', card: '#FFFFFF', text: '#1D2420', sub: '#626B64', line: '#E0DFD7', accent: '#2C6245', mark: '#F6E3A1', warn: '#A33A1C', dot: '#D92D20', ins: '#D3EBD9', del: '#F8DAD2' };
+const dark = { bg: '#121513', card: '#1D211E', text: '#ECEFEA', sub: '#9DA69F', line: '#2E342F', accent: '#82C49E', mark: '#5C4E16', warn: '#F0A184', dot: '#FF4D42', ins: '#1F4A31', del: '#5A2A20' };
 export const useTheme = () => (useColorScheme() === 'dark' ? dark : light);
 
+// Червона крапка: є непереглянуті зміни
+function Dot() {
+  const c = useTheme();
+  return <View style={{ width: 11, height: 11, borderRadius: 6, backgroundColor: c.dot }} />;
+}
+
 // Картка для сітки: усі однакової висоти, довга назва скорочується
-export function Card({ title, sub, icon, tone, onPress }: {
-  title: string; sub: string; icon: keyof typeof Ionicons.glyphMap; tone?: 'accent' | 'warn'; onPress: () => void;
+export function Card({ title, sub, icon, tone, dot, onPress }: {
+  title: string; sub: string; icon: keyof typeof Ionicons.glyphMap; tone?: 'accent' | 'warn'; dot?: boolean; onPress: () => void;
 }) {
   const c = useTheme();
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${sub}`} onPress={onPress}
+    <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${sub}${dot ? ', є нові зміни' : ''}`} onPress={onPress}
       style={({ pressed }) => [s.card, { backgroundColor: c.card, borderColor: c.line, opacity: pressed ? 0.6 : 1 }]}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
         <Ionicons name={icon} size={22} color={tone === 'warn' ? c.warn : c.accent} />
+        {dot && <Dot />}
         <Text numberOfLines={1} style={{ flex: 1, textAlign: 'right', color: tone ? c[tone] : c.sub, fontSize: 13, lineHeight: 18 }}>{sub}</Text>
       </View>
       <Text numberOfLines={5} style={{ color: c.text, fontSize: 15, lineHeight: 20 }}>{title}</Text>
@@ -32,10 +39,10 @@ export function Grid<T>({ data, render }: { data: T[]; render: (item: T) => Reac
   );
 }
 
-export function Row({ title, sub, onPress, icon, onAction, actionIcon, actionLabel, card }: {
+export function Row({ title, sub, onPress, icon, onAction, actionIcon, actionLabel, card, dot }: {
   title: string; sub?: string; onPress: () => void; icon?: keyof typeof Ionicons.glyphMap;
   onAction?: () => void; actionIcon?: keyof typeof Ionicons.glyphMap; actionLabel?: string;
-  card?: boolean;
+  card?: boolean; dot?: boolean;
 }) {
   const c = useTheme();
   return (
@@ -46,6 +53,7 @@ export function Row({ title, sub, onPress, icon, onAction, actionIcon, actionLab
           <Text style={{ color: c.text, fontSize: 16, lineHeight: 21 }}>{title}</Text>
           {!!sub && <Text style={{ color: c.sub, fontSize: 13, lineHeight: 18, marginTop: 3 }}>{sub}</Text>}
         </View>
+        {dot && <Dot />}
         {!onAction && <Ionicons name="chevron-forward" size={16} color={c.sub} style={{ marginLeft: 8 }} />}
       </Pressable>
       {onAction && (
