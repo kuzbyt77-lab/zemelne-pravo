@@ -9,7 +9,7 @@ import { Empty, Row, useTheme } from '../../../lib/ui';
 const KIND = { new: 'Нове', gone: 'Вилучено', edit: 'Змінено' };
 
 export default function ChangesScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, new: fresh } = useLocalSearchParams<{ id: string; new?: string }>();
   const c = useTheme();
   const { fontSize } = useStore();
   useLaws();
@@ -52,6 +52,7 @@ export default function ChangesScreen() {
       <ScrollView contentContainerStyle={{ paddingVertical: 16, paddingBottom: 32, width: '100%', maxWidth: 760, alignSelf: 'center' }}>
         <Text accessibilityRole="header" style={{ color: c.text, fontSize: 20, lineHeight: 26, fontWeight: '600', paddingHorizontal: 16, marginBottom: 12 }}>{law.short}</Text>
         <Row icon="document-text-outline" title="Відкрити повний текст" onPress={() => router.push(`/law/${id}`)} />
+        {!!fresh && fresh !== law.edition && <Text style={{ color: c.warn, fontSize: 15, lineHeight: 21, padding: 16 }}>Нова редакція від {fresh} ще завантажується. Зачекайте трохи, не закриваючи додаток.</Text>}
         {!editions.length && <Empty>Для цієї редакції порівняння немає.</Empty>}
         {editions.map((e) => (
           <View key={e.to} style={{ paddingHorizontal: 16, marginTop: 18 }}>

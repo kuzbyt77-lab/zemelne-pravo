@@ -40,7 +40,10 @@ const html = fs.readFileSync(htmlPath, 'utf8')
 if ('serviceWorker' in navigator) {
   // Нова версія вмикається, коли додаток згорнуто, щоб не перервати читання
   let fresh = false, had = !!navigator.serviceWorker.controller;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) fresh = true; had = true; });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) fresh = true; had = true;
+    // Додаток відкрито зі сповіщення: щойно нові тексти завантажено, показуємо їх
+    if (fresh && /[?&]new=/.test(location.search)) location.replace(location.pathname);
+  });
   navigator.serviceWorker.register('${base}/sw.js', { updateViaCache: 'none' }).then((r) => {
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) { if (fresh) location.reload(); } else r.update().catch(() => {});
@@ -62,6 +65,21 @@ self.addEventListener('install', (e) => e.waitUntil(
   caches.open(CACHE).then((c) => c.addAll(FILES.map((f) => new Request(BASE + f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('zemelne-pravo-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('push', (e) => {
+  let m = {};
+  try { m = e.data.json(); } catch {}
+  // Після сповіщення одразу завантажуємо нові тексти, щоб вони були готові до відкриття
+  e.waitUntil(self.registration.showNotification(m.title || 'Зміни в законах', { body: m.body || '', icon: BASE + 'icon-180.png', tag: m.url || 'test', data: m.url || '' })
+    .then(() => self.registration.update()).catch(() => {}));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL(BASE + (e.notification.data || ''), location.origin).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(async ([w]) => {
+    if (!w) return self.clients.openWindow(url);
+    try { await w.navigate(url); await w.focus(); } catch { await self.clients.openWindow(url); }
+  }));
+});
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, usePathname } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import { getBody, getChanges, getMeta } from './laws';
 
 const KEY = 'zemelne-pravo-place-v1';
@@ -43,7 +44,9 @@ export function Resume() {
         const last: Place = JSON.parse(raw);
         // Сторінку перезавантажено на місці або щойно запущено з головного екрана
         if (first.current === '/' || first.current === last.path) { pending = last; place = last; }
-        if (first.current === '/' && last.path !== '/') reopen(last.path);
+        // Зі сповіщення про кілька актів відкриваємо головний екран
+        const fromPush = Platform.OS === 'web' && /[?&]new=/.test(location.search);
+        if (first.current === '/' && last.path !== '/' && !fromPush) reopen(last.path);
       })
       .catch(() => {})
       .finally(() => setReady(true));

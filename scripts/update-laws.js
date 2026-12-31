@@ -22,21 +22,25 @@ async function get(url) {
 (async () => {
   const { metas, fetchedAt } = readIndex();
   let failed = 0, changed = 0;
+  const news = []; // для scripts/notify.js
   for (let i = 0; i < metas.length; i++) {
     const meta = metas[i];
     try {
       const found = await checkAct(meta, () => readBody(meta.id), get);
       if (found) {
+        let compared;
         if (found.body) {
           const oldBody = readBody(meta.id);
           writeBody(meta.id, found.body);
           // Збій порівняння не заважає оновити сам текст
           try {
-            await record({ id: meta.id, from: meta.edition, to: found.meta.edition, oldBody, newBody: found.body, basis: found.basis, get });
+            compared = await record({ id: meta.id, from: meta.edition, to: found.meta.edition, oldBody, newBody: found.body, basis: found.basis, get });
           } catch (e) { console.error(`Не порівняно ${meta.nreg}: ${e.message}`); }
         }
         metas[i] = { ...found.meta, updatedAt: Date.now() };
         changed++;
+        news.push({ id: meta.id, short: meta.short, edition: found.meta.edition, newer: found.meta.newer, active: /^Чинний/.test(found.meta.status),
+          compared: !!compared, laws: compared?.laws.map((l) => l.num) ?? [], count: compared?.sections.length ?? 0 });
         console.log(`ОНОВЛЕНО ${meta.nreg}: ${found.meta.status}, ${found.meta.newer ? 'є новіша редакція ' + found.meta.newer : 'редакція ' + found.meta.edition}`);
       }
     } catch (e) {
@@ -48,6 +52,7 @@ async function get(url) {
     await sleep(500);
   }
   if (changed) writeIndex(metas, fetchedAt);
+  fs.writeFileSync(path.join(__dirname, '..', '.news.json'), JSON.stringify(news));
   // Час звірки змінюється лише тоді, коли перевірено всі акти
   if (!failed) {
     const dir = path.join(__dirname, '..', 'public');

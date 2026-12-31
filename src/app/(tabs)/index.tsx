@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { router } from 'expo-router';
-import { ScrollView } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useRef } from 'react';
+import { ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { categories, getChanges, getMeta, isActive, LawMeta, useLaws } from '../../lib/laws';
 import { useStore } from '../../lib/store';
 import { Card, Grid, Header } from '../../lib/ui';
@@ -24,11 +25,15 @@ const open = (l: LawMeta) => router.push(`/law/${l.id}`);
 
 export default function Home() {
   const { recent } = useStore();
+  // Зі сповіщення одразу показуємо зміни, вони внизу
+  const { new: fromPush } = useLocalSearchParams<{ new?: string }>();
+  const view = useRef<ScrollViewInstance>(null);
+  const moved = useRef(false);
   const laws = useLaws();
   const fresh = laws.filter((l) => Date.now() - changedAt(l) < QUARTER).sort((a, b) => changedAt(b) - changedAt(a));
   const last = recent.filter((r) => getMeta(r.law)).slice(0, 2);
   return (
-    <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
+    <ScrollView ref={view} contentContainerStyle={{ paddingBottom: 24 }}>
       {categories.map((cat) => [
         <Header key={cat}>{cat}</Header>,
         <Grid key={cat + ':grid'} data={laws.filter((l) => l.cat === cat)} render={(l) => (
@@ -40,7 +45,11 @@ export default function Home() {
       <Grid data={last} render={(r) => (
         <Card icon="time-outline" title={r.title} sub={`№ ${getMeta(r.law)!.num}`} onPress={() => router.push(`/law/${r.law}/${r.section}`)} />
       )} />
-      {fresh.length > 0 && <Header>Зміни за останній квартал</Header>}
+      {fresh.length > 0 && (
+        <View onLayout={(e) => { if (fromPush && !moved.current) { moved.current = true; view.current?.scrollTo({ y: e.nativeEvent.layout.y, animated: false }); } }}>
+          <Header>Зміни за останній квартал</Header>
+        </View>
+      )}
       <Grid data={fresh} render={(l) => (
         <Card title={l.short} sub={note(l)} icon="refresh" tone={isActive(l) && !l.newer ? 'accent' : 'warn'}
           onPress={() => (isActive(l) && !l.newer && getChanges(l.id).length ? router.push(`/law/${l.id}/changes`) : open(l))} />

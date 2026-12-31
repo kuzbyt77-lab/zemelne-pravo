@@ -34,6 +34,7 @@ async function record({ id, from, to, oldBody, newBody, basis = [], get, now = D
   all[id] = [entry, ...(all[id] ?? []).filter((e) => e.to !== to && recent(e.to, now))]
     .sort((a, b) => sortable(b.to).localeCompare(sortable(a.to)));
   write(all);
+  return entry;
 }
 
 module.exports = { record, recent };

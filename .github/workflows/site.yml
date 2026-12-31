@@ -51,6 +51,12 @@ jobs:
           path: dist
       - id: deploy
         uses: actions/deploy-pages@v5
+      - name: Сповістити про зміни в законах
+        if: success()
+        run: node scripts/notify.js
+        env:
+          PUSH_CODE: ${{ secrets.PUSH_CODE }}
+          PUSH_CODE_2: ${{ secrets.PUSH_CODE_2 }}
       - name: Повідомити про невдалу звірку
         if: steps.laws.outcome == 'failure'
         run: exit 1
