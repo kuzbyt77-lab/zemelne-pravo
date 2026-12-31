@@ -23,6 +23,12 @@ export async function pushState(): Promise<{ state: PushState; code?: string }> 
   return sub?.endpoint === saved.endpoint && Notification.permission === 'granted' ? { state: 'on', code: saved.code } : { state: 'lost' };
 }
 
+// Сповіщення були ввімкнені, але телефон їх скасував або заборонив
+export async function pushBroken() {
+  if (!possible() || !(await load())) return false;
+  return (await pushState()).state !== 'on';
+}
+
 // Викликати лише з натискання кнопки: інакше iPhone не покаже запит
 export async function enablePush() {
   if (await Notification.requestPermission() !== 'granted') return;

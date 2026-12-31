@@ -1,5 +1,6 @@
 import * as WebBrowser from 'expo-web-browser';
-import { useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { fetchedAt } from '../../data';
 import { useLaws } from '../../lib/laws';
@@ -17,7 +18,7 @@ export default function About() {
   const [push, setPush] = useState<{ state: PushState; code?: string }>({ state: 'loading' });
   const [note, setNote] = useState('');
   const refresh = () => pushState().then(setPush).catch(() => setPush({ state: 'none' }));
-  useEffect(() => { refresh(); }, []);
+  useFocusEffect(useCallback(() => { refresh(); }, []));
   const enable = async () => {
     setNote('Зачекайте…');
     try { await enablePush(); setNote(''); } catch { setNote('Не вдалося ввімкнути. Перевірте інтернет і спробуйте ще раз.'); }
@@ -55,13 +56,13 @@ export default function About() {
           <Header>Сповіщення про зміни</Header>
           {push.state === 'none' && <Text style={p}>Тут сповіщення недоступні. На iPhone відкрийте додаток з початкового екрана, а не в Safari.</Text>}
           {push.state === 'denied' && <Text style={p}>Сповіщення заборонено. Дозвольте їх у налаштуваннях телефона: «Сповіщення», потім «Земельне право».</Text>}
-          {push.state === 'lost' && <Text style={p}>Телефон скасував попередню підписку. Увімкніть сповіщення знову й збережіть новий код.</Text>}
+          {push.state === 'lost' && <Text style={p}>Телефон скасував попередню підписку. Увімкніть сповіщення знову й збережіть новий код на GitHub замість старого.</Text>}
           {(push.state === 'off' || push.state === 'lost') && <Row title="Увімкнути сповіщення" icon="notifications-outline" onPress={enable} />}
           {push.state === 'on' && (
             <>
-              <Text style={p}>Дозвіл надано. Щоб сповіщення надходили, один раз збережіть код цього пристрою на GitHub: у полі Name напишіть PUSH_CODE, у поле Secret вставте код. Нікому його не надсилайте.</Text>
+              <Text style={p}>Дозвіл надано. Щоб сповіщення надходили, код цього пристрою має бути збережений на GitHub. Прогорніть там сторінку вниз. Якщо PUSH_CODE уже є в списку, натисніть олівець біля нього та вставте новий код. Якщо немає, натисніть New repository secret, у полі Name напишіть PUSH_CODE, у поле Secret вставте код. Нікому його не надсилайте.</Text>
               <Row title="1. Скопіювати код" icon="copy-outline" onPress={copy} />
-              <Row title="2. Відкрити GitHub" icon="open-outline" onPress={() => WebBrowser.openBrowserAsync('https://github.com/kuzbyt77-lab/zemelne-pravo/settings/secrets/actions/new')} />
+              <Row title="2. Відкрити GitHub" icon="open-outline" onPress={() => WebBrowser.openBrowserAsync('https://github.com/kuzbyt77-lab/zemelne-pravo/settings/secrets/actions')} />
             </>
           )}
           {!!note && <Text accessibilityLiveRegion="polite" style={{ ...p, marginTop: 10 }}>{note}</Text>}
