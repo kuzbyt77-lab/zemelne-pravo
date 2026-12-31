@@ -13,8 +13,8 @@ function Chapter({ now, before }: { now: string; before?: string }) {
   const samePart = !!chapter && before?.split(' / ')[0] === part;
   return (
     <View accessibilityRole="header" style={{ marginTop: 20, paddingVertical: 14, paddingLeft: 12, paddingRight: 16, gap: 4, backgroundColor: c.ins, borderLeftWidth: 4, borderLeftColor: c.accent }}>
-      {!samePart && <Text style={{ color: chapter ? c.accent : c.text, fontSize: chapter ? 14 : 18, lineHeight: chapter ? 19 : 24, fontWeight: '700' }}>{part}</Text>}
-      {!!chapter && <Text style={{ color: c.text, fontSize: 18, lineHeight: 24, fontWeight: '700' }}>{chapter}</Text>}
+      {!samePart && <Text style={{ color: chapter ? c.accent : c.text, fontSize: chapter ? 14 : 18, lineHeight: chapter ? 19 : 24, fontWeight: '500' }}>{part}</Text>}
+      {!!chapter && <Text style={{ color: c.text, fontSize: 18, lineHeight: 24, fontWeight: '500' }}>{chapter}</Text>}
     </View>
   );
 }
