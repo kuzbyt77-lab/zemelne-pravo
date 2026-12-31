@@ -1,0 +1,53 @@
+{
+  "expo": {
+    "name": "Земельне право",
+    "slug": "zemelne-pravo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "config": {
+        "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "uk",
+        "CFBundleLocalizations": [
+          "uk"
+        ]
+      },
+      "bundleIdentifier": "com.zemelnepravo.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#2C6245",
+        "foregroundImage": "./assets/android-icon-foreground.png"
+      }
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "asyncRoutes": {
+            "web": false
+          }
+        }
+      ],
+      "expo-web-browser",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "backgroundColor": "#2C6245",
+          "imageWidth": 200
+        }
+      ]
+    ],
+    "scheme": "zemelnepravo"
+  }
+}
