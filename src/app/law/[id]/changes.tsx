@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { Pressable, ScrollView, Text, View } from 'react-native';
-import { Change, getChanges, getMeta, Part, sourceUrl, useLaws } from '../../../lib/laws';
+import { Change, getBody, getChanges, getMeta, Part, sourceUrl, useLaws } from '../../../lib/laws';
 import { useStore } from '../../../lib/store';
 import { Empty, Row, useTheme } from '../../../lib/ui';
 
@@ -15,6 +15,9 @@ export default function ChangesScreen() {
   useLaws();
   const law = getMeta(id);
   const editions = getChanges(id);
+  // Статті з давнішого порівняння вже може не бути в чинній редакції
+  const ids = new Set(getBody(id).map((s) => s.id));
+  const exists = (s: Change) => !!s.id && ids.has(s.id);
   if (!law) return <Empty>Акт не знайдено.</Empty>;
 
   const small = { color: c.sub, fontSize: 14, lineHeight: 20 };
@@ -31,15 +34,16 @@ export default function ChangesScreen() {
   );
   const section = (s: Change, k: number) => (
     <View key={k} style={{ marginTop: 14, padding: 14, borderWidth: 1, borderRadius: 14, borderColor: c.line, backgroundColor: c.card }}>
-      <Pressable accessibilityRole="button" disabled={!s.id} onPress={() => router.push(`/law/${id}/${s.id}`)}
+      <Pressable accessibilityRole="button" disabled={!exists(s)} onPress={() => router.push(`/law/${id}/${s.id}`)}
         style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 8, opacity: pressed ? 0.6 : 1 })}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: s.kind === 'gone' ? c.warn : c.accent, fontSize: 13, lineHeight: 18 }}>{KIND[s.kind]}</Text>
           <Text style={{ color: c.text, fontSize: 16, lineHeight: 22, fontWeight: '600' }}>{s.title}</Text>
         </View>
-        {!!s.id && <Ionicons name="chevron-forward" size={18} color={c.sub} />}
+        {exists(s) && <Ionicons name="chevron-forward" size={18} color={c.sub} />}
       </Pressable>
-      {s.cut ? <Text style={{ ...small, marginTop: 10 }}>Змін забагато, щоб показати їх тут. Відкрийте повний текст.</Text> : s.parts.map(paragraph)}
+      {s.parts.map(paragraph)}
+      {s.cut && <Text style={{ ...small, marginTop: 10 }}>Змін забагато, щоб показати тут усі. Решту дивіться в повному тексті.</Text>}
     </View>
   );
   return (

@@ -38,6 +38,7 @@
     "test": "node --test scripts/*.test.js",
     "typecheck": "tsc --noEmit",
     "update-laws": "node scripts/update-laws.js",
+    "changes": "node scripts/history.js",
     "build:web": "node scripts/build-web.js"
   },
   "private": true

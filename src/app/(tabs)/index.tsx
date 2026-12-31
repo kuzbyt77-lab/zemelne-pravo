@@ -5,7 +5,10 @@ import { categories, getChanges, getMeta, isActive, LawMeta, useLaws } from '../
 import { useStore } from '../../lib/store';
 import { Card, Grid, Header } from '../../lib/ui';
 
-const MONTH = 30 * 24 * 3600 * 1000;
+const QUARTER = 92 * 24 * 3600 * 1000;
+const time = (d: string) => Date.parse(d.split('.').reverse().join('-'));
+// Коли акт востаннє змінився: дата редакції, а для втрати чинності час, коли додаток про це дізнався
+const changedAt = (l: LawMeta) => Math.max(time(l.newer ?? l.edition), isActive(l) ? 0 : l.updatedAt ?? 0);
 const ICONS: Record<string, keyof typeof Ionicons.glyphMap> = {
   'Кодекси': 'book-outline',
   'Землеустрій і кадастр': 'map-outline',
@@ -22,7 +25,7 @@ const open = (l: LawMeta) => router.push(`/law/${l.id}`);
 export default function Home() {
   const { recent } = useStore();
   const laws = useLaws();
-  const fresh = laws.filter((l) => l.updatedAt && Date.now() - l.updatedAt < MONTH).sort((a, b) => b.updatedAt! - a.updatedAt!);
+  const fresh = laws.filter((l) => Date.now() - changedAt(l) < QUARTER).sort((a, b) => changedAt(b) - changedAt(a));
   const last = recent.filter((r) => getMeta(r.law)).slice(0, 2);
   return (
     <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
@@ -37,7 +40,7 @@ export default function Home() {
       <Grid data={last} render={(r) => (
         <Card icon="time-outline" title={r.title} sub={`№ ${getMeta(r.law)!.num}`} onPress={() => router.push(`/law/${r.law}/${r.section}`)} />
       )} />
-      {fresh.length > 0 && <Header>Зміни за останній місяць</Header>}
+      {fresh.length > 0 && <Header>Зміни за останній квартал</Header>}
       <Grid data={fresh} render={(l) => (
         <Card title={l.short} sub={note(l)} icon="refresh" tone={isActive(l) && !l.newer ? 'accent' : 'warn'}
           onPress={() => (isActive(l) && !l.newer && getChanges(l.id).length ? router.push(`/law/${l.id}/changes`) : open(l))} />

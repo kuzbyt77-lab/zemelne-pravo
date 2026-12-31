@@ -4,7 +4,9 @@ const path = require('path');
 const { changesOf } = require('../src/lib/diff');
 const { sortable } = require('../src/lib/check');
 const file = path.join(__dirname, '..', 'src', 'data', 'changes.json');
-const MONTH = 31 * 24 * 3600 * 1000;
+const QUARTER = 92 * 24 * 3600 * 1000;
+// Чи набрала редакція чинності протягом останніх трьох місяців
+const recent = (d, now = Date.now()) => now - Date.parse(d.split('.').reverse().join('-')) < QUARTER;
 const LIMIT = 300000; // повністю новий текст акта в порівнянні не покажеш
 
 const read = () => (fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {});
@@ -23,14 +25,15 @@ async function lawsBehind(nregs, get) {
 }
 
 async function record({ id, from, to, oldBody, newBody, basis = [], get, now = Date.now() }) {
-  let sections = changesOf(oldBody, newBody);
+  // Перебудовану таблицю на тисячу рядків показуємо лише з початку
+  let sections = changesOf(oldBody, newBody).map((s) => (s.parts.length > 150 ? { ...s, parts: s.parts.slice(0, 60), cut: true } : s));
   if (JSON.stringify(sections).length > LIMIT) sections = sections.map((s) => ({ ...s, parts: [], cut: true }));
   const entry = { from, to, at: now, laws: await lawsBehind(basis, get), sections };
   const all = read();
-  // Останнє порівняння лишається завжди, попередні ще місяць
-  all[id] = [entry, ...(all[id] ?? []).filter((e) => e.to !== to && now - e.at < MONTH)]
+  // Останнє порівняння лишається завжди, попередні ще три місяці
+  all[id] = [entry, ...(all[id] ?? []).filter((e) => e.to !== to && recent(e.to, now))]
     .sort((a, b) => sortable(b.to).localeCompare(sortable(a.to)));
   write(all);
 }
 
-module.exports = { record };
+module.exports = { record, recent };

@@ -62,8 +62,10 @@ function paragraph(a, b) {
 
 // Довідка «Із змінами, внесеними згідно із Законом…» є в кожній зміні й нічого не пояснює
 const service = (b) => b.t === 'note' && /(змінами, внесеними|в редакції|доповнено|зі? змінами|щодо набрання чинності|Зміни до)/i.test(b.x);
+// Гриф додатка вже є в його назві, а посилання на рисунки змінюються без зміни змісту
+const junk = (x) => /^Додаток[^\n]*\nдо [^\n]*$/.test(x) || /^\[#a href=[^\]]*\]\[?#?\/?a?#?\]?$/.test(x);
 const lines = (s) => s.blocks.filter((b) => !service(b))
-  .flatMap((b) => (b.t === 'table' ? b.x.split('\n').map((r) => r.split('\t').filter(Boolean).join(' | ')) : [b.x]));
+  .flatMap((b) => (b.t === 'table' ? b.x.split('\n').map((r) => r.split('\t').filter(Boolean).join(' | ')) : [b.x])).filter((x) => !junk(x));
 
 function compare(a, b) {
   const out = [];
