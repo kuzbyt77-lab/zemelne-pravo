@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router, usePathname } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { getBody, getMeta } from './laws';
+import { getBody, getChanges, getMeta } from './laws';
 
 const KEY = 'zemelne-pravo-place-v1';
 type Place = { path: string; y?: number };
@@ -27,6 +27,7 @@ function reopen(path: string) {
   }
   if (!getMeta(id)) return;
   router.push(`/law/${id}`);
+  if (section === 'changes') { if (getChanges(id).length) router.push(`/law/${id}/changes`); return; }
   if (section && getBody(id).some((s) => s.id === section)) router.push(`/law/${id}/${section}`);
 }
 

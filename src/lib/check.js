@@ -32,7 +32,11 @@ async function checkAct(meta, oldBody, get) {
   if (active && size(body) < size(oldBody()) * 0.6) return { meta: { ...meta, status, newer: edition } };
   if (!active && size(body) < 500) return { meta: { ...meta, status, newer: edition } };
   const { newer, ...rest } = meta;
-  return { meta: { ...rest, title: card.nazva, edition, status, sections: body.length }, body };
+  // Закони, що змінили акт після редакції, яка була в додатку
+  const basis = [...new Set((card.eds ?? [])
+    .filter((e) => String(e.datred) > sortable(meta.edition) && e.datred <= card.datred && e.pidstava)
+    .flatMap((e) => String(e.pidstava).split(',').map((s) => s.trim())))];
+  return { meta: { ...rest, title: card.nazva, edition, status, sections: body.length }, body, basis };
 }
 
 module.exports = { checkAct, sortable };

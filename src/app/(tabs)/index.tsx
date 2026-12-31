@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { ScrollView } from 'react-native';
-import { categories, getMeta, isActive, LawMeta, useLaws } from '../../lib/laws';
+import { categories, getChanges, getMeta, isActive, LawMeta, useLaws } from '../../lib/laws';
 import { useStore } from '../../lib/store';
 import { Card, Grid, Header } from '../../lib/ui';
 
@@ -39,7 +39,8 @@ export default function Home() {
       )} />
       {fresh.length > 0 && <Header>Зміни за останній місяць</Header>}
       <Grid data={fresh} render={(l) => (
-        <Card title={l.short} sub={note(l)} icon="refresh" tone={isActive(l) && !l.newer ? 'accent' : 'warn'} onPress={() => open(l)} />
+        <Card title={l.short} sub={note(l)} icon="refresh" tone={isActive(l) && !l.newer ? 'accent' : 'warn'}
+          onPress={() => (isActive(l) && !l.newer && getChanges(l.id).length ? router.push(`/law/${l.id}/changes`) : open(l))} />
       )} />
     </ScrollView>
   );

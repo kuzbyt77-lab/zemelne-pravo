@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 import { index } from '../data';
+import changes from '../data/changes.json';
 
 export type Block = { a?: string; t: 'p' | 'h' | 'note' | 'table'; x: string };
 export type Section = { id: string; title: string; parent?: string; blocks: Block[] };
@@ -35,9 +36,18 @@ export function setOverrides(over: Map<string, Entry>) {
 }
 export const useLaws = () =>
   useSyncExternalStore((f) => { listeners.add(f); return () => { listeners.delete(f); }; }, () => laws, () => laws);
+
+export type Part = ['=' | '+' | '-', string];
+export type Change = { id?: string; title: string; kind: 'new' | 'gone' | 'edit'; parts: Part[][]; cut?: boolean };
+export type Edition = { from: string; to: string; at: number; laws: { nreg: string; num: string; title: string }[]; sections: Change[] };
+// Порівняння показуємо, лише якщо воно стосується редакції, яка зараз у додатку
+export const getChanges = (id: string): Edition[] => {
+  const list = (changes as unknown as Record<string, Edition[]>)[id] ?? [];
+  return list[0]?.to === getMeta(id)?.edition ? list : [];
+};
 export const isActive = (l: LawMeta) => /^Чинний/.test(l.status);
 
-export const sourceUrl = (l: LawMeta) =>
+export const sourceUrl = (l: { nreg: string }) =>
   'https://zakon.rada.gov.ua/laws/show/' + l.nreg.split('/').map(encodeURIComponent).join('/');
 
 // Однакові апострофи, пробіли й регістр у запиті та в тексті

@@ -2,7 +2,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useMemo, useState } from 'react';
 import { FlatList, Text, TextInput, View } from 'react-native';
-import { isActive, loadLaw, norm, sourceUrl, stems, useLaws } from '../../../lib/laws';
+import { getChanges, isActive, loadLaw, norm, sourceUrl, stems, useLaws } from '../../../lib/laws';
 import { Empty, Header, Row, useTheme } from '../../../lib/ui';
 
 export default function LawScreen() {
@@ -36,6 +36,7 @@ export default function LawScreen() {
               {!isActive(law) && <Text style={{ color: c.warn, fontSize: 15, lineHeight: 21 }}>Цей акт більше не є чинним. Перевірте на офіційному сайті, чим його замінено.</Text>}
               {!!law.newer && <Text style={{ color: c.warn, fontSize: 15, lineHeight: 21 }}>На офіційному сайті є нова редакція від {law.newer}. У додатку поки що попередній текст.</Text>}
             </View>
+            {getChanges(id).length > 0 && <Row icon="git-compare-outline" title={`Що змінилося в редакції від ${law.edition}`} onPress={() => router.push(`/law/${id}/changes`)} />}
             <Row icon="open-outline" title="Звірити з офіційним сайтом" onPress={() => WebBrowser.openBrowserAsync(sourceUrl(law))} />
             <TextInput value={q} onChangeText={setQ} placeholder="Пошук у цьому акті" placeholderTextColor={c.sub} accessibilityLabel="Пошук у цьому акті"
               autoCorrect={false} clearButtonMode="while-editing"

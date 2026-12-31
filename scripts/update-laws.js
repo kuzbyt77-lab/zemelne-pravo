@@ -2,6 +2,7 @@
 const fs = require('fs');
 const path = require('path');
 const { checkAct } = require('../src/lib/check');
+const { record } = require('./changes');
 const { readIndex, writeIndex, readBody, writeBody } = require('./data-files');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -26,7 +27,14 @@ async function get(url) {
     try {
       const found = await checkAct(meta, () => readBody(meta.id), get);
       if (found) {
-        if (found.body) writeBody(meta.id, found.body);
+        if (found.body) {
+          const oldBody = readBody(meta.id);
+          writeBody(meta.id, found.body);
+          // Збій порівняння не заважає оновити сам текст
+          try {
+            await record({ id: meta.id, from: meta.edition, to: found.meta.edition, oldBody, newBody: found.body, basis: found.basis, get });
+          } catch (e) { console.error(`Не порівняно ${meta.nreg}: ${e.message}`); }
+        }
         metas[i] = { ...found.meta, updatedAt: Date.now() };
         changed++;
         console.log(`ОНОВЛЕНО ${meta.nreg}: ${found.meta.status}, ${found.meta.newer ? 'є новіша редакція ' + found.meta.newer : 'редакція ' + found.meta.edition}`);
