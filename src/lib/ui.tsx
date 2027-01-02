@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { ReactNode } from 'react';
+import type { Part } from './laws';
 import { Pressable, StyleSheet, Text, useColorScheme, View } from 'react-native';
 
 const light = { bg: '#F4F3EE', card: '#FFFFFF', text: '#1D2420', sub: '#626B64', line: '#E0DFD7', accent: '#2C6245', mark: '#F6E3A1', warn: '#A33A1C', dot: '#D92D20', ins: '#D3EBD9', del: '#F8DAD2' };
@@ -28,6 +29,17 @@ export function Card({ title, sub, icon, tone, dot, onPress }: {
       <Text numberOfLines={5} style={{ color: c.text, fontSize: 15, lineHeight: 20 }}>{title}</Text>
     </Pressable>
   );
+}
+
+// Текст зі змінами. Додане підкреслене, вилучене закреслене: зрозуміло й без кольору
+export function Marked({ parts }: { parts: Part[] }) {
+  const c = useTheme();
+  const mark = {
+    '=': undefined,
+    '+': { backgroundColor: c.ins, textDecorationLine: 'underline' },
+    '-': { backgroundColor: c.del, textDecorationLine: 'line-through' },
+  } as const;
+  return <>{parts.map(([op, text], n) => <Text key={n} style={mark[op]}>{text}</Text>)}</>;
 }
 
 // Завжди дві картки в рядку

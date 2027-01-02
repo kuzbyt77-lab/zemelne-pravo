@@ -9,7 +9,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function get(url) {
   for (let i = 0; ; i++) {
     try {
-      const res = await fetch(url, { headers: { 'User-Agent': 'OpenData' }, signal: AbortSignal.timeout(60000) });
+      const res = await fetch(url, { headers: { 'User-Agent': 'OpenData' }, signal: AbortSignal.timeout(30000) });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       return await res.text();
     } catch (e) {
@@ -47,7 +47,7 @@ async function get(url) {
       failed++;
       console.error(`ПОМИЛКА ${meta.nreg}: ${e.message}`);
       // Портал недоступний: далі пробувати немає сенсу
-      if (failed === 3 && i === 2) break;
+      if (failed === 2 && i === 1) break;
     }
     await sleep(500);
   }

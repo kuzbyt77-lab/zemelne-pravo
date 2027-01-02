@@ -3,7 +3,15 @@ on:
   schedule:
     - cron: '0 3 * * *' # щодня о 03:00 за Києвом, узимку і влітку
       timezone: 'Europe/Kyiv'
-    - cron: '23 4 * * *' # запасний запуск: на початку години GitHub інколи пропускає перевірки
+    # Запасні запуски, якщо GitHub пропустив перевірку або портал Ради не відповідав.
+    # Після вдалої перевірки того самого дня вони нічого не роблять.
+    - cron: '23 4 * * *'
+      timezone: 'Europe/Kyiv'
+    - cron: '23 9 * * *'
+      timezone: 'Europe/Kyiv'
+    - cron: '23 14 * * *'
+      timezone: 'Europe/Kyiv'
+    - cron: '23 20 * * *'
       timezone: 'Europe/Kyiv'
   workflow_dispatch:
   push:
@@ -15,7 +23,26 @@ permissions:
 concurrency:
   group: site
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      run: ${{ steps.need.outputs.run }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - id: need
+        env:
+          TZ: Europe/Kyiv
+        run: |
+          last=$(date -d "$(jq -r .at public/checked.json)" +%F || true)
+          if [ "${{ github.event_name }}" = schedule ] && [ "$last" = "$(date +%F)" ]; then
+            echo "Сьогодні вже перевірено"; echo run=false >> "$GITHUB_OUTPUT"
+          else echo run=true >> "$GITHUB_OUTPUT"; fi
   build:
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment:
@@ -58,5 +85,6 @@ jobs:
           PUSH_CODE: ${{ secrets.PUSH_CODE }}
           PUSH_CODE_2: ${{ secrets.PUSH_CODE_2 }}
       - name: Повідомити про невдалу звірку
-        if: steps.laws.outcome == 'failure'
+        # Вдень буде ще спроба, тому за розкладом повідомляємо лише після останньої
+        if: steps.laws.outcome == 'failure' && github.event_name != 'push' && (github.event_name != 'schedule' || github.event.schedule == '23 20 * * *')
         run: exit 1

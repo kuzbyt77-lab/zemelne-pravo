@@ -37,7 +37,7 @@ export function setOverrides(over: Map<string, Entry>) {
 export const useLaws = () =>
   useSyncExternalStore((f) => { listeners.add(f); return () => { listeners.delete(f); }; }, () => laws, () => laws);
 
-export type Part = ['=' | '+' | '-', string];
+export type Part = [op: '=' | '+' | '-', text: string, after?: string];
 export type Change = { id?: string; title: string; kind: 'new' | 'gone' | 'edit'; parts: Part[][]; cut?: boolean };
 export type Edition = { from: string; to: string; at: number; laws: { nreg: string; num: string; title: string }[]; sections: Change[] };
 // Порівняння показуємо, лише якщо воно стосується редакції, яка зараз у додатку
